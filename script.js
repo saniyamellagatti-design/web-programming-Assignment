@@ -1,17 +1,21 @@
 $(function () {
-  // Dark mode, yaad rehta hai
-  function setTheme(dark) {
-    $("body").toggleClass("dark", dark);
-    $("#theme").text(dark ? "Light mode" : "Dark mode");
-  }
-  setTheme(localStorage.getItem("theme") === "dark");
-  $("#theme").on("click", function () {
-    var dark = !$("body").hasClass("dark");
-    setTheme(dark);
-    localStorage.setItem("theme", dark ? "dark" : "light");
+  $("#form").on("submit", function (e) {
+    e.preventDefault();
+    $("#msg").text("");
+    $("#result").empty();
+    var phone = $("[name=phone]").val();
+    if (!$("[name=name]").val().trim() || !$("[name=email]").val() || !$("[name=course]").val()) {
+      $("#msg").text("Please fill all fields.");
+      return;
+    }
+    if (!/^[6-9][0-9]{9}$/.test(phone)) {
+      $("#msg").text("Enter a valid 10-digit mobile number.");
+      return;
+    }
+    $.post("api/submit.php", $(this).serialize(), function (data) {
+      $.each(data, function (key, value) {
+        $("<tr>").append($("<td>").text(key), $("<td>").text(value)).appendTo("#result");
+      });
+    }, "json").fail(function () { $("#msg").text("Server error. Check your details."); });
   });
-  // Heading pe click karne se section khulta / band hota hai
-  $("h2").on("click", function () { $(this).next().slideToggle(); });
-  // Print button
-  $("#print").on("click", function () { window.print(); });
 });
